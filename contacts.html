@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusCRM — Contacts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Salesforce+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script type="text/javascript">(function() {var walkme = document.createElement('script'); walkme.type = 'text/javascript'; walkme.async = true; walkme.src = 'https://cdn.walkme.com/users/87ad60a19eb543d29d3337a6ae156982/walkme_87ad60a19eb543d29d3337a6ae156982_https.js'; var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(walkme, s); window._walkmeConfig = {smartLoad:true}; })();</script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sf-blue: #0176D3;
+      --sf-blue-dark: #014486;
+      --sf-blue-light: #EAF5FE;
+      --sf-blue-mid: #1B96FF;
+      --sf-navy: #032D60;
+      --sf-teal: #06A59A;
+      --sf-green: #2E844A;
+      --sf-green-bg: #EEF4EE;
+      --sf-orange: #FE9339;
+      --sf-orange-bg: #FEF1E1;
+      --sf-red: #EA001E;
+      --sf-red-bg: #FFDDE1;
+      --sf-purple: #9050E9;
+      --sf-purple-bg: #F3E8FF;
+      --sf-gray-0: #FFFFFF;
+      --sf-gray-1: #F3F3F3;
+      --sf-gray-2: #E5E5E5;
+      --sf-gray-3: #DDDBDA;
+      --sf-gray-4: #C9C7C5;
+      --sf-gray-5: #706E6B;
+      --sf-gray-6: #514F4D;
+      --sf-gray-7: #3E3E3C;
+      --sf-gray-8: #1C1C1C;
+      --font: 'Salesforce Sans', 'Arial', sans-serif;
+      --header-height: 52px;
+    }
+
+    body { font-family: var(--font); background: var(--sf-gray-1); color: var(--sf-gray-8); font-size: 13px; line-height: 1.5; min-height: 100vh; }
+
+    /* ── Header ── */
+    .global-header { position: fixed; top: 0; left: 0; right: 0; height: var(--header-height); background: var(--sf-navy); display: flex; align-items: center; padding: 0 12px; gap: 8px; z-index: 1000; box-shadow: 0 2px 4px rgba(0,0,0,0.25); }
+    .header-logo { display: flex; align-items: center; gap: 8px; text-decoration: none; color: white; font-size: 16px; font-weight: 700; letter-spacing: -0.3px; flex-shrink: 0; padding-right: 16px; border-right: 1px solid rgba(255,255,255,0.2); }
+    .header-logo svg { width: 28px; height: 28px; }
+    .header-app-name { font-size: 13px; font-weight: 600; color: white; display: flex; align-items: center; gap: 6px; padding: 0 12px; cursor: pointer; }
+    .header-app-name::after { content: '▾'; font-size: 10px; opacity: 0.7; }
+    .header-search { flex: 1; max-width: 460px; margin: 0 auto; position: relative; }
+    .header-search input { width: 100%; height: 30px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); border-radius: 4px; color: white; padding: 0 12px 0 32px; font-size: 13px; font-family: var(--font); outline: none; transition: background 0.15s; }
+    .header-search input::placeholder { color: rgba(255,255,255,0.6); }
+    .header-search input:focus { background: rgba(255,255,255,0.22); }
+    .header-search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.6); pointer-events: none; }
+    .header-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+    .header-icon-btn { width: 32px; height: 32px; border-radius: 4px; border: none; background: transparent; color: rgba(255,255,255,0.8); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
+    .header-icon-btn:hover { background: rgba(255,255,255,0.12); }
+    .header-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--sf-blue-mid); color: white; font-weight: 700; font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; margin-left: 4px; border: 2px solid rgba(255,255,255,0.3); }
+
+    /* ── Nav Tabs ── */
+    .nav-tabs { position: fixed; top: var(--header-height); left: 0; right: 0; height: 36px; background: white; border-bottom: 1px solid var(--sf-gray-3); display: flex; align-items: flex-end; padding: 0 16px; z-index: 999; overflow-x: auto; }
+    .nav-tab { display: flex; align-items: center; gap: 6px; padding: 0 16px; height: 34px; font-size: 13px; font-weight: 400; color: var(--sf-gray-5); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; text-decoration: none; transition: color 0.1s; border-radius: 4px 4px 0 0; }
+    .nav-tab:hover { color: var(--sf-gray-7); background: var(--sf-gray-1); }
+    .nav-tab.active { color: var(--sf-blue); border-bottom-color: var(--sf-blue); font-weight: 600; background: var(--sf-blue-light); }
+
+    /* ── Page layout ── */
+    .page-body { margin-top: calc(var(--header-height) + 36px); padding: 16px; }
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .page-title { font-size: 18px; font-weight: 700; color: var(--sf-gray-7); }
+    .page-subtitle { font-size: 12px; color: var(--sf-gray-5); margin-top: 2px; }
+    .header-btns { display: flex; gap: 8px; align-items: center; }
+
+    /* ── Buttons ── */
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; height: 32px; border-radius: 4px; font-size: 13px; font-weight: 600; font-family: var(--font); cursor: pointer; border: 1px solid transparent; transition: background 0.12s; white-space: nowrap; }
+    .btn-primary { background: var(--sf-blue); color: white; border-color: var(--sf-blue); }
+    .btn-primary:hover { background: var(--sf-blue-dark); border-color: var(--sf-blue-dark); }
+    .btn-neutral { background: white; color: var(--sf-gray-6); border-color: var(--sf-gray-4); }
+    .btn-neutral:hover { background: var(--sf-gray-1); }
+    .btn-danger { background: white; color: var(--sf-red); border-color: var(--sf-red); font-size: 12px; padding: 0 12px; height: 28px; }
+    .btn-danger:hover { background: var(--sf-red-bg); }
+
+    /* ── Filter bar ── */
+    .filter-bar { background: white; border: 1px solid var(--sf-gray-3); border-radius: 8px 8px 0 0; padding: 10px 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border-bottom: none; }
+    .filter-search { position: relative; flex: 1; min-width: 200px; max-width: 340px; }
+    .filter-search input { width: 100%; height: 30px; border: 1px solid var(--sf-gray-3); border-radius: 4px; padding: 0 10px 0 30px; font-size: 13px; font-family: var(--font); outline: none; color: var(--sf-gray-7); }
+    .filter-search input:focus { border-color: var(--sf-blue); box-shadow: 0 0 0 2px rgba(1,118,211,0.15); }
+    .filter-search-icon { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--sf-gray-4); pointer-events: none; }
+    .filter-select { height: 30px; border: 1px solid var(--sf-gray-3); border-radius: 4px; padding: 0 8px; font-size: 13px; font-family: var(--font); color: var(--sf-gray-7); background: white; outline: none; cursor: pointer; }
+    .filter-select:focus { border-color: var(--sf-blue); }
+    .filter-count { margin-left: auto; font-size: 12px; color: var(--sf-gray-5); }
+
+    /* ── Section card ── */
+    .section-card { background: white; border: 1px solid var(--sf-gray-3); border-radius: 8px; overflow: hidden; }
+    .section-card.no-top-radius { border-radius: 0 0 8px 8px; }
+
+    /* ── Data Table ── */
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th { text-align: left; padding: 8px 16px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--sf-gray-5); background: var(--sf-gray-1); border-bottom: 1px solid var(--sf-gray-3); white-space: nowrap; cursor: pointer; user-select: none; }
+    .data-table th:hover { background: var(--sf-gray-2); }
+    .data-table th.sorted { color: var(--sf-blue); }
+    .data-table th.no-sort { cursor: default; }
+    .data-table th.no-sort:hover { background: var(--sf-gray-1); }
+    .sort-icon { margin-left: 4px; opacity: 0.5; font-size: 10px; }
+    .data-table td { padding: 10px 16px; border-bottom: 1px solid var(--sf-gray-2); font-size: 12px; color: var(--sf-gray-7); vertical-align: middle; }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tbody tr { cursor: pointer; }
+    .data-table tbody tr:hover td { background: var(--sf-blue-light); }
+    .data-table tbody tr.active-row td { background: #DDEFFA; }
+    .cell-link { color: var(--sf-blue); font-weight: 600; text-decoration: none; cursor: pointer; }
+    .cell-link:hover { text-decoration: underline; }
+
+    /* ── Avatar ── */
+    .contact-cell { display: flex; align-items: center; gap: 9px; }
+    .avatar { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+
+    /* ── Badges ── */
+    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .badge-green  { background: var(--sf-green-bg); color: var(--sf-green); }
+    .badge-orange { background: var(--sf-orange-bg); color: #7A4600; }
+    .badge-blue   { background: var(--sf-blue-light); color: var(--sf-blue-dark); }
+    .badge-gray   { background: var(--sf-gray-2); color: var(--sf-gray-6); }
+    .badge-new    { background: var(--sf-purple-bg); color: #5019A0; }
+
+    /* ── Delete btn in table ── */
+    .delete-btn { background: none; border: none; cursor: pointer; color: var(--sf-gray-4); font-size: 14px; padding: 2px 6px; border-radius: 3px; line-height: 1; transition: color 0.1s, background 0.1s; }
+    .delete-btn:hover { color: var(--sf-red); background: var(--sf-red-bg); }
+
+    /* ── Empty state ── */
+    .empty-state { padding: 48px 16px; text-align: center; color: var(--sf-gray-5); }
+    .empty-state p { margin-top: 8px; font-size: 12px; }
+
+    /* ── New Contact Modal ── */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 2000; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: white; border-radius: 8px; width: 100%; max-width: 560px; box-shadow: 0 8px 32px rgba(0,0,0,0.2); overflow: hidden; animation: modalIn 0.18s ease; }
+    @keyframes modalIn { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--sf-gray-2); }
+    .modal-title { font-size: 15px; font-weight: 700; color: var(--sf-gray-7); }
+    .modal-close { background: none; border: none; cursor: pointer; font-size: 18px; color: var(--sf-gray-5); padding: 2px 6px; border-radius: 4px; line-height: 1; }
+    .modal-close:hover { background: var(--sf-gray-1); color: var(--sf-gray-8); }
+    .modal-body { padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+    .field-group { display: flex; flex-direction: column; gap: 4px; }
+    .field-group.full { grid-column: 1 / -1; }
+    .field-label { font-size: 11px; font-weight: 700; color: var(--sf-gray-6); text-transform: uppercase; letter-spacing: 0.4px; }
+    .field-label .required { color: var(--sf-red); margin-left: 2px; }
+    .field-input { height: 32px; border: 1px solid var(--sf-gray-3); border-radius: 4px; padding: 0 10px; font-size: 13px; font-family: var(--font); color: var(--sf-gray-8); outline: none; transition: border-color 0.12s; }
+    .field-input:focus { border-color: var(--sf-blue); box-shadow: 0 0 0 2px rgba(1,118,211,0.15); }
+    .field-input.error { border-color: var(--sf-red); }
+    .field-select { height: 32px; border: 1px solid var(--sf-gray-3); border-radius: 4px; padding: 0 8px; font-size: 13px; font-family: var(--font); color: var(--sf-gray-8); background: white; outline: none; cursor: pointer; width: 100%; }
+    .field-select:focus { border-color: var(--sf-blue); }
+    .field-error { font-size: 11px; color: var(--sf-red); min-height: 14px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--sf-gray-2); background: var(--sf-gray-1); }
+
+    /* ── Contact Detail Slide-out ── */
+    .detail-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 1500; justify-content: flex-end; }
+    .detail-overlay.open { display: flex; }
+    .detail-panel { width: 420px; max-width: 100vw; background: white; height: 100%; overflow-y: auto; box-shadow: -4px 0 24px rgba(0,0,0,0.15); display: flex; flex-direction: column; animation: slideIn 0.2s ease; }
+    @keyframes slideIn { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* Panel hero */
+    .panel-hero { padding: 24px 20px 20px; border-bottom: 1px solid var(--sf-gray-2); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; background: linear-gradient(160deg, #f0f7ff 0%, #fff 60%); position: relative; }
+    .panel-close { position: absolute; top: 14px; right: 14px; background: none; border: none; cursor: pointer; font-size: 18px; color: var(--sf-gray-5); width: 28px; height: 28px; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+    .panel-close:hover { background: var(--sf-gray-2); color: var(--sf-gray-8); }
+    .panel-avatar { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; border: 3px solid white; box-shadow: 0 2px 10px rgba(0,0,0,0.12); }
+    .panel-name { font-size: 17px; font-weight: 700; color: var(--sf-gray-7); }
+    .panel-title { font-size: 12px; color: var(--sf-gray-5); margin-top: -4px; }
+    .panel-badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
+
+    /* Panel action bar */
+    .panel-actions { display: flex; gap: 8px; padding: 12px 20px; border-bottom: 1px solid var(--sf-gray-2); justify-content: center; }
+    .panel-action-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 14px; border: 1px solid var(--sf-gray-3); border-radius: 6px; background: white; cursor: pointer; font-size: 10px; font-family: var(--font); font-weight: 600; color: var(--sf-gray-6); text-transform: uppercase; letter-spacing: 0.4px; transition: background 0.12s, border-color 0.12s; min-width: 64px; }
+    .panel-action-btn:hover { background: var(--sf-blue-light); border-color: var(--sf-blue); color: var(--sf-blue); }
+    .panel-action-btn svg { color: var(--sf-blue); }
+
+    /* Panel sections */
+    .panel-section { padding: 16px 20px; border-bottom: 1px solid var(--sf-gray-2); }
+    .panel-section:last-child { border-bottom: none; }
+    .panel-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--sf-gray-5); margin-bottom: 12px; }
+    .panel-field-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; gap: 12px; }
+    .panel-field-row:last-child { margin-bottom: 0; }
+    .panel-field-key { font-size: 12px; color: var(--sf-gray-5); flex-shrink: 0; min-width: 100px; }
+    .panel-field-val { font-size: 12px; color: var(--sf-gray-7); font-weight: 600; text-align: right; word-break: break-word; }
+    .panel-field-val a { color: var(--sf-blue); text-decoration: none; }
+    .panel-field-val a:hover { text-decoration: underline; }
+
+    /* Panel account card */
+    .panel-account-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--sf-gray-3); border-radius: 6px; cursor: pointer; transition: background 0.12s; text-decoration: none; }
+    .panel-account-card:hover { background: var(--sf-blue-light); border-color: var(--sf-blue); }
+    .panel-account-icon { width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+    .panel-account-name { font-size: 13px; font-weight: 600; color: var(--sf-blue); }
+    .panel-account-meta { font-size: 11px; color: var(--sf-gray-5); }
+
+    /* Panel activity timeline */
+    .panel-timeline { padding: 0; }
+    .timeline-item { display: flex; gap: 10px; padding: 10px 20px; border-bottom: 1px solid var(--sf-gray-2); }
+    .timeline-item:last-child { border-bottom: none; }
+    .timeline-dot { width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; margin-top: 1px; }
+    .timeline-content { flex: 1; }
+    .timeline-text { font-size: 12px; color: var(--sf-gray-7); line-height: 1.4; }
+    .timeline-time { font-size: 11px; color: var(--sf-gray-5); margin-top: 2px; }
+
+    /* Panel delete footer */
+    .panel-footer { padding: 16px 20px; border-top: 1px solid var(--sf-gray-2); display: flex; justify-content: space-between; align-items: center; background: var(--sf-gray-1); }
+    .panel-footer-meta { font-size: 11px; color: var(--sf-gray-5); }
+
+    /* ── Toast ── */
+    .toast { position: fixed; bottom: 24px; right: 24px; background: var(--sf-gray-8); color: white; padding: 10px 18px; border-radius: 6px; font-size: 13px; font-weight: 600; z-index: 3000; opacity: 0; transform: translateY(8px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success { background: var(--sf-green); }
+    .toast.error   { background: var(--sf-red); }
+
+    @media (max-width: 640px) {
+      .modal-body { grid-template-columns: 1fr; }
+      .field-group.full { grid-column: 1; }
+      .nav-tab span.tab-label { display: none; }
+      .detail-panel { width: 100vw; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Global Header -->
+  <header class="global-header">
+    <a href="index.html" class="header-logo">
+      <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22 17.5C22 19.43 20.43 21 18.5 21H8C5.79 21 4 19.21 4 17C4 15.37 5.01 13.97 6.45 13.37C6.16 12.76 6 12.1 6 11.4C6 8.96 7.96 7 10.4 7C11.25 7 12.05 7.24 12.73 7.66C13.55 6.07 15.22 5 17.1 5C19.82 5 22 7.18 22 9.9C22 10.27 21.96 10.63 21.88 10.97C23.13 11.58 24 12.88 24 14.4C24 16.05 22.83 17.42 21.28 17.83L22 17.5Z" fill="white" opacity="0.9"/>
+        <circle cx="14" cy="14" r="4" fill="white" opacity="0.3"/>
+      </svg>
+      NexusCRM
+    </a>
+    <span class="header-app-name">&#9733; Sales</span>
+    <div class="header-search">
+      <svg class="header-search-icon" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Search NexusCRM..." />
+    </div>
+    <div class="header-actions">
+      <button class="header-icon-btn">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </button>
+      <button class="header-icon-btn" onclick="openModal()">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button class="header-icon-btn">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <div class="header-avatar">JA</div>
+    </div>
+  </header>
+
+  <!-- Nav Tabs -->
+  <nav class="nav-tabs">
+    <a href="index.html" class="nav-tab">
+      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span class="tab-label">Home</span>
+    </a>
+    <a href="contacts.html" class="nav-tab active">
+      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span class="tab-label">Contacts</span>
+    </a>
+    <a href="accounts.html" class="nav-tab">
+      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+      <span class="tab-label">Accounts</span>
+    </a>
+    <a href="#" class="nav-tab"><span class="tab-label">Opportunities</span></a>
+    <a href="#" class="nav-tab"><span class="tab-label">Leads</span></a>
+    <a href="#" class="nav-tab"><span class="tab-label">Tasks</span></a>
+    <a href="#" class="nav-tab"><span class="tab-label">Reports</span></a>
+    <a href="#" class="nav-tab"><span class="tab-label">Dashboards</span></a>
+  </nav>
+
+  <!-- Page Body -->
+  <main class="page-body">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Contacts</h1>
+        <p class="page-subtitle" id="subtitle">Loading...</p>
+      </div>
+      <div class="header-btns">
+        <button class="btn btn-neutral" onclick="CRMData.clearAddedContacts(); closeDetail(); renderTable();">
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg>
+          Reset Added
+        </button>
+        <button class="btn btn-primary" onclick="openModal()">
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Contact
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <div class="filter-search">
+        <svg class="filter-search-icon" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchInput" placeholder="Search contacts..." oninput="renderTable()" />
+      </div>
+      <select class="filter-select" id="statusFilter" onchange="renderTable()">
+        <option value="">All Statuses</option>
+        <option value="Active">Active</option>
+        <option value="New">New</option>
+        <option value="Inactive">Inactive</option>
+      </select>
+      <select class="filter-select" id="ownerFilter" onchange="renderTable()">
+        <option value="">All Owners</option>
+        <option value="Jacob A.">Jacob A.</option>
+        <option value="Laura M.">Laura M.</option>
+        <option value="Kyle T.">Kyle T.</option>
+      </select>
+      <span class="filter-count" id="filterCount"></span>
+    </div>
+
+    <!-- Table -->
+    <div class="section-card no-top-radius">
+      <table class="data-table" id="contactsTable">
+        <thead>
+          <tr>
+            <th onclick="sortBy('name')" id="th-name">Name <span class="sort-icon" id="si-name">↕</span></th>
+            <th onclick="sortBy('title')" id="th-title">Title <span class="sort-icon" id="si-title">↕</span></th>
+            <th onclick="sortBy('accountName')" id="th-accountName">Account <span class="sort-icon" id="si-accountName">↕</span></th>
+            <th class="no-sort">Email</th>
+            <th class="no-sort">Phone</th>
+            <th onclick="sortBy('status')" id="th-status">Status <span class="sort-icon" id="si-status">↕</span></th>
+            <th onclick="sortBy('owner')" id="th-owner">Owner <span class="sort-icon" id="si-owner">↕</span></th>
+            <th onclick="sortBy('lastActivity')" id="th-lastActivity">Last Activity <span class="sort-icon" id="si-lastActivity">↕</span></th>
+            <th class="no-sort"></th>
+          </tr>
+        </thead>
+        <tbody id="contactsTbody"></tbody>
+      </table>
+      <div id="emptyState" class="empty-state" style="display:none;">
+        <svg width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="var(--sf-gray-3)" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <p>No contacts match your filters.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ── Contact Detail Slide-out Panel ── -->
+  <div class="detail-overlay" id="detailOverlay" onclick="handleDetailOverlayClick(event)">
+    <div class="detail-panel" id="detailPanel"></div>
+  </div>
+
+  <!-- ── New Contact Modal ── -->
+  <div class="modal-overlay" id="modalOverlay" onclick="handleModalOverlayClick(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">New Contact</span>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label class="field-label">First Name <span class="required">*</span></label>
+          <input class="field-input" id="f-firstName" type="text" placeholder="First name" />
+          <span class="field-error" id="e-firstName"></span>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Last Name <span class="required">*</span></label>
+          <input class="field-input" id="f-lastName" type="text" placeholder="Last name" />
+          <span class="field-error" id="e-lastName"></span>
+        </div>
+        <div class="field-group full">
+          <label class="field-label">Title / Role</label>
+          <input class="field-input" id="f-title" type="text" placeholder="e.g. VP of Engineering" />
+        </div>
+        <div class="field-group full">
+          <label class="field-label">Email <span class="required">*</span></label>
+          <input class="field-input" id="f-email" type="email" placeholder="email@company.com" />
+          <span class="field-error" id="e-email"></span>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Phone</label>
+          <input class="field-input" id="f-phone" type="text" placeholder="+1 (555) 000-0000" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Account</label>
+          <select class="field-select" id="f-account"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">City</label>
+          <input class="field-input" id="f-city" type="text" placeholder="City" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">State</label>
+          <input class="field-input" id="f-state" type="text" placeholder="TX" maxlength="2" style="text-transform:uppercase" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Status</label>
+          <select class="field-select" id="f-status">
+            <option value="New">New</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Owner</label>
+          <select class="field-select" id="f-owner">
+            <option value="Jacob A.">Jacob A.</option>
+            <option value="Laura M.">Laura M.</option>
+            <option value="Kyle T.">Kyle T.</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-neutral" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveContact()">Save Contact</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script>
+    // ── State ──
+    let sortCol = 'lastName';
+    let sortDir = 1;
+    let activeContactId = null;
+
+    // ── Helpers ──
+    function statusBadge(status) {
+      if (status === 'Active')   return '<span class="badge badge-green">Active</span>';
+      if (status === 'New')      return '<span class="badge badge-new">New</span>';
+      if (status === 'Inactive') return '<span class="badge badge-gray">Inactive</span>';
+      return `<span class="badge badge-gray">${status}</span>`;
+    }
+
+    // ── Render table ──
+    function renderTable() {
+      const search  = document.getElementById('searchInput').value.toLowerCase();
+      const statusF = document.getElementById('statusFilter').value;
+      const ownerF  = document.getElementById('ownerFilter').value;
+
+      let contacts = CRMData.getContacts();
+
+      if (search) contacts = contacts.filter(c =>
+        (c.firstName + ' ' + c.lastName).toLowerCase().includes(search) ||
+        (c.email || '').toLowerCase().includes(search) ||
+        (c.accountName || '').toLowerCase().includes(search) ||
+        (c.title || '').toLowerCase().includes(search)
+      );
+      if (statusF) contacts = contacts.filter(c => c.status === statusF);
+      if (ownerF)  contacts = contacts.filter(c => c.owner  === ownerF);
+
+      contacts.sort((a, b) => {
+        let av = sortCol === 'name'
+          ? (a.lastName + a.firstName).toLowerCase()
+          : (a[sortCol] || '').toString().toLowerCase();
+        let bv = sortCol === 'name'
+          ? (b.lastName + b.firstName).toLowerCase()
+          : (b[sortCol] || '').toString().toLowerCase();
+        return av < bv ? -sortDir : av > bv ? sortDir : 0;
+      });
+
+      const total = CRMData.getContacts().length;
+      document.getElementById('subtitle').textContent =
+        `${total} total · ${contacts.length} shown`;
+      document.getElementById('filterCount').textContent =
+        `${contacts.length} record${contacts.length !== 1 ? 's' : ''}`;
+
+      const tbody = document.getElementById('contactsTbody');
+
+      if (contacts.length === 0) {
+        tbody.innerHTML = '';
+        document.getElementById('emptyState').style.display = 'block';
+        return;
+      }
+      document.getElementById('emptyState').style.display = 'none';
+
+      tbody.innerHTML = contacts.map(c => {
+        const initials = CRMData.getInitials(c.firstName, c.lastName);
+        const color    = CRMData.avatarColor(c.firstName + c.lastName);
+        const delBtn   = !c.seed
+          ? `<button class="delete-btn" onclick="event.stopPropagation();deleteContact('${c.id}')" title="Delete contact">✕</button>`
+          : '';
+        const isActive = c.id === activeContactId ? 'active-row' : '';
+        return `
+          <tr class="${isActive}" onclick="openDetail('${c.id}')">
+            <td>
+              <div class="contact-cell">
+                <div class="avatar" style="background:${color.bg};color:${color.fg}">${initials}</div>
+                <span class="cell-link">${c.firstName} ${c.lastName}</span>
+              </div>
+            </td>
+            <td>${c.title || '—'}</td>
+            <td>${c.accountName
+              ? `<a class="cell-link" href="accounts.html" onclick="event.stopPropagation()">${c.accountName}</a>`
+              : '—'}</td>
+            <td><a href="mailto:${c.email}" class="cell-link" onclick="event.stopPropagation()">${c.email || '—'}</a></td>
+            <td>${c.phone || '—'}</td>
+            <td>${statusBadge(c.status)}</td>
+            <td>${c.owner}</td>
+            <td>${c.lastActivity || '—'}</td>
+            <td style="width:32px;text-align:center;padding-right:12px">${delBtn}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    // ── Sort ──
+    function sortBy(col) {
+      if (sortCol === col) sortDir *= -1;
+      else { sortCol = col; sortDir = 1; }
+      document.querySelectorAll('.sort-icon').forEach(el => el.textContent = '↕');
+      document.querySelectorAll('.data-table th').forEach(el => el.classList.remove('sorted'));
+      const si = document.getElementById('si-' + col);
+      const th = document.getElementById('th-' + col);
+      if (si) si.textContent = sortDir === 1 ? '↑' : '↓';
+      if (th) th.classList.add('sorted');
+      renderTable();
+    }
+
+    // ── Delete ──
+    function deleteContact(id) {
+      if (!confirm('Delete this contact? This cannot be undone.')) return;
+      const ok = CRMData.deleteContact(id);
+      if (ok) {
+        if (activeContactId === id) closeDetail();
+        renderTable();
+        showToast('Contact deleted.', 'success');
+      } else {
+        showToast('Seed contacts cannot be deleted.', 'error');
+      }
+    }
+
+    // ────────────────────────────────────────────
+    //  Contact Detail Panel
+    // ────────────────────────────────────────────
+    function openDetail(id) {
+      const c = CRMData.getContactById(id);
+      if (!c) return;
+
+      activeContactId = id;
+      renderTable(); // highlight the active row
+
+      const initials = CRMData.getInitials(c.firstName, c.lastName);
+      const color    = CRMData.avatarColor(c.firstName + c.lastName);
+      const acc      = c.accountId ? CRMData.getAccountById(c.accountId) : null;
+      const accColor = acc ? CRMData.avatarColor(acc.name) : null;
+      const accInit  = acc ? acc.name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase() : '';
+
+      // Account block
+      const accountBlock = acc
+        ? `<a class="panel-account-card" href="accounts.html">
+            <div class="panel-account-icon" style="background:${accColor.bg};color:${accColor.fg}">${accInit}</div>
+            <div>
+              <div class="panel-account-name">${acc.name}</div>
+              <div class="panel-account-meta">${acc.industry} · ${acc.type}</div>
+            </div>
+            <svg style="margin-left:auto;color:var(--sf-blue)" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </a>`
+        : c.accountName
+          ? `<div style="font-size:12px;color:var(--sf-gray-6);padding:8px 0">${c.accountName} <span style="color:var(--sf-gray-4)">(not linked)</span></div>`
+          : `<div style="font-size:12px;color:var(--sf-gray-4);padding:8px 0">No account linked</div>`;
+
+      // Mock activity timeline
+      const activities = [
+        { icon: '📞', text: `Call logged with ${c.firstName} ${c.lastName}`, time: c.lastActivity || 'Recently', bg: '#EAF5FE', fg: '#0176D3' },
+        { icon: '✉', text: `Email sent to <strong>${c.email}</strong>`, time: '3 days ago', bg: '#EEF4EE', fg: '#2E844A' },
+        { icon: '📝', text: `Contact record created`, time: c.lastActivity || 'On record creation', bg: '#F3F3F3', fg: '#514F4D' },
+      ];
+
+      const timelineHtml = activities.map(a => `
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background:${a.bg};color:${a.fg};font-size:11px">${a.icon}</div>
+          <div class="timeline-content">
+            <div class="timeline-text">${a.text}</div>
+            <div class="timeline-time">${a.time}</div>
+          </div>
+        </div>`).join('');
+
+      const deleteFooterBtn = !c.seed
+        ? `<button class="btn btn-danger" onclick="deleteContact('${c.id}')">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            Delete Contact
+          </button>`
+        : `<span style="font-size:11px;color:var(--sf-gray-4)">Seed record — cannot delete</span>`;
+
+      document.getElementById('detailPanel').innerHTML = `
+        <!-- Hero -->
+        <div class="panel-hero">
+          <button class="panel-close" onclick="closeDetail()">✕</button>
+          <div class="panel-avatar" style="background:${color.bg};color:${color.fg}">${initials}</div>
+          <div class="panel-name">${c.firstName} ${c.lastName}</div>
+          <div class="panel-title">${c.title || 'No title set'}</div>
+          <div class="panel-badges">
+            ${statusBadge(c.status)}
+            ${!c.seed ? '<span class="badge" style="background:#FEF1E1;color:#7A4600;font-size:10px">Added by you</span>' : ''}
+          </div>
+        </div>
+
+        <!-- Quick actions -->
+        <div class="panel-actions">
+          <button class="panel-action-btn" onclick="window.location='mailto:${c.email}'">
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            Email
+          </button>
+          <button class="panel-action-btn" ${c.phone ? `onclick="window.location='tel:${c.phone}'"` : 'disabled style="opacity:.4;cursor:default"'}>
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.38 2 2 0 0 1 3.6 1.2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.78a16 16 0 0 0 6.29 6.29l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Call
+          </button>
+          <button class="panel-action-btn">
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Edit
+          </button>
+          <button class="panel-action-btn">
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            Share
+          </button>
+        </div>
+
+        <!-- Contact info -->
+        <div class="panel-section">
+          <div class="panel-section-title">Contact Information</div>
+          <div class="panel-field-row">
+            <span class="panel-field-key">Email</span>
+            <span class="panel-field-val"><a href="mailto:${c.email}">${c.email || '—'}</a></span>
+          </div>
+          <div class="panel-field-row">
+            <span class="panel-field-key">Phone</span>
+            <span class="panel-field-val">${c.phone || '—'}</span>
+          </div>
+          <div class="panel-field-row">
+            <span class="panel-field-key">Location</span>
+            <span class="panel-field-val">${[c.city, c.state].filter(Boolean).join(', ') || '—'}</span>
+          </div>
+        </div>
+
+        <!-- Account -->
+        <div class="panel-section">
+          <div class="panel-section-title">Account</div>
+          ${accountBlock}
+        </div>
+
+        <!-- CRM details -->
+        <div class="panel-section">
+          <div class="panel-section-title">CRM Details</div>
+          <div class="panel-field-row">
+            <span class="panel-field-key">Record Owner</span>
+            <span class="panel-field-val">${c.owner}</span>
+          </div>
+          <div class="panel-field-row">
+            <span class="panel-field-key">Last Activity</span>
+            <span class="panel-field-val">${c.lastActivity || '—'}</span>
+          </div>
+          <div class="panel-field-row">
+            <span class="panel-field-key">Record ID</span>
+            <span class="panel-field-val" style="font-family:monospace;font-size:11px;color:var(--sf-gray-5)">${c.id}</span>
+          </div>
+        </div>
+
+        <!-- Activity timeline -->
+        <div class="panel-section" style="padding-bottom:0;border-bottom:none">
+          <div class="panel-section-title">Recent Activity</div>
+        </div>
+        <div class="panel-timeline">${timelineHtml}</div>
+
+        <!-- Footer -->
+        <div class="panel-footer">
+          ${deleteFooterBtn}
+          <span class="panel-footer-meta">Last updated ${c.lastActivity || 'unknown'}</span>
+        </div>
+      `;
+
+      document.getElementById('detailOverlay').classList.add('open');
+    }
+
+    function closeDetail() {
+      activeContactId = null;
+      document.getElementById('detailOverlay').classList.remove('open');
+      renderTable();
+    }
+
+    function handleDetailOverlayClick(e) {
+      if (e.target === document.getElementById('detailOverlay')) closeDetail();
+    }
+
+    // ────────────────────────────────────────────
+    //  New Contact Modal
+    // ────────────────────────────────────────────
+    function openModal() {
+      const sel = document.getElementById('f-account');
+      sel.innerHTML = '<option value="">— No Account —</option>' +
+        CRMData.getAccounts().map(a =>
+          `<option value="${a.id}" data-name="${a.name}">${a.name}</option>`
+        ).join('');
+      document.getElementById('modalOverlay').classList.add('open');
+      setTimeout(() => document.getElementById('f-firstName').focus(), 80);
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('open');
+      clearForm();
+    }
+
+    function handleModalOverlayClick(e) {
+      if (e.target === document.getElementById('modalOverlay')) closeModal();
+    }
+
+    function clearForm() {
+      ['firstName','lastName','title','email','phone','city','state'].forEach(id => {
+        const el = document.getElementById('f-' + id);
+        if (el) { el.value = ''; el.classList.remove('error'); }
+      });
+      ['firstName','lastName','email'].forEach(id => {
+        const el = document.getElementById('e-' + id);
+        if (el) el.textContent = '';
+      });
+      document.getElementById('f-status').value = 'New';
+      document.getElementById('f-owner').value  = 'Jacob A.';
+    }
+
+    function saveContact() {
+      let valid = true;
+
+      const firstName = document.getElementById('f-firstName').value.trim();
+      const lastName  = document.getElementById('f-lastName').value.trim();
+      const email     = document.getElementById('f-email').value.trim();
+
+      if (!firstName) {
+        document.getElementById('e-firstName').textContent = 'First name is required.';
+        document.getElementById('f-firstName').classList.add('error');
+        valid = false;
+      } else {
+        document.getElementById('e-firstName').textContent = '';
+        document.getElementById('f-firstName').classList.remove('error');
+      }
+
+      if (!lastName) {
+        document.getElementById('e-lastName').textContent = 'Last name is required.';
+        document.getElementById('f-lastName').classList.add('error');
+        valid = false;
+      } else {
+        document.getElementById('e-lastName').textContent = '';
+        document.getElementById('f-lastName').classList.remove('error');
+      }
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        document.getElementById('e-email').textContent = 'A valid email is required.';
+        document.getElementById('f-email').classList.add('error');
+        valid = false;
+      } else {
+        document.getElementById('e-email').textContent = '';
+        document.getElementById('f-email').classList.remove('error');
+      }
+
+      if (!valid) return;
+
+      const accSel = document.getElementById('f-account');
+      const accId  = accSel.value || null;
+      const accName = accId
+        ? accSel.options[accSel.selectedIndex].getAttribute('data-name')
+        : '';
+
+      const saved = CRMData.addContact({
+        firstName,
+        lastName,
+        title:       document.getElementById('f-title').value.trim(),
+        email,
+        phone:       document.getElementById('f-phone').value.trim(),
+        accountId:   accId,
+        accountName: accName,
+        city:        document.getElementById('f-city').value.trim(),
+        state:       document.getElementById('f-state').value.trim().toUpperCase(),
+        status:      document.getElementById('f-status').value,
+        owner:       document.getElementById('f-owner').value,
+      });
+
+      closeModal();
+      renderTable();
+
+      // Auto-open the new contact in the detail panel
+      openDetail(saved.id);
+
+      showToast(`${firstName} ${lastName} added to contacts.`, 'success');
+    }
+
+    // ── Toast ──
+    let toastTimer;
+    function showToast(msg, type = '') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast show' + (type ? ' ' + type : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.className = 'toast'; }, 3200);
+    }
+
+    // ── Init ──
+    renderTable();
+  </script>
+</body>
+</html>
